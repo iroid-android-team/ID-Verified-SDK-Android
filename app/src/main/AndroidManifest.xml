@@ -10,7 +10,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.IDVerifiedSDKAndroid"
+        android:theme="@style/Theme.IDVerifiedSDKSample"
         tools:replace="android:theme">
         <activity
             android:name=".MainActivity"
