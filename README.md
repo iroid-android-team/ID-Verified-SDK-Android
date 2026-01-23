@@ -1,6 +1,6 @@
 # 🆔 ID Verified Android SDK
 
-![Version](https://img.shields.io/badge/Version-1.0.0--alpha-orange.svg?style=flat-square)
+![Version](https://img.shields.io/badge/Version-1.0.0--alpha01-orange.svg?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-26%2B-green.svg?style=flat-square)
 ![Kotlin](https://img.shields.io/badge/Kotlin-1.9+-blue.svg?style=flat-square)
 ![Maven Central](https://img.shields.io/maven-central/v/com.id-verified.idscan/idscan?style=flat-square)
