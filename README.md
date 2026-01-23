@@ -103,7 +103,7 @@ Add the dependency to your `build.gradle.kts` (or `build.gradle`) file:
 
 ```kotlin
 dependencies {
-    implementation("com.id-verified.idscan:idscan:1.0.0-alpha")
+    implementation("com.id-verified.idscan:idscan:1.0.0-alpha01")
 }
 ```
 
@@ -111,7 +111,7 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation 'com.id-verified.idscan:idscan:1.0.0-alpha'
+    implementation 'com.id-verified.idscan:idscan:1.0.0-alpha01'
 }
 ```
 
