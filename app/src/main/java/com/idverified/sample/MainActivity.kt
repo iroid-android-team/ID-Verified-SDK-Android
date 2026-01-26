@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 import com.idverified.idscan.R
 import com.idverified.idscan.model.DocumentType
 import com.idverified.idscan.model.idscan.Error
@@ -25,8 +26,9 @@ private const val SECRET_KEY = "4b7baa530ec8ecc20912d48712c456c125aed0f99fdf9244
 
 class MainActivity : AppCompatActivity(), IDVerifiedListener {
 
-
     private lateinit var binding: ActivityMainBinding
+    private var secretKey = SECRET_KEY
+    private var email = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,49 +37,65 @@ class MainActivity : AppCompatActivity(), IDVerifiedListener {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setupWindowInsets()
+        setupListeners()
+    }
+
+    private fun setupWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+    }
 
-        val documentFlowConfig = IDVerifiedConfig.DocumentFlowConfig.Builder()
-            .withFront(isManualEnable = true, isCameraEnable = true)
-            .withBack(isManualEnable = true, isCameraEnable = true)
-            .withFace(isManualEnable = true, isCameraEnable = true)
-            .build()
+    private fun setupListeners() {
+        binding.etSecretKey.doAfterTextChanged {
+            secretKey = it.toString()
+        }
 
-        val captureConfig = IDVerifiedConfig.CaptureConfig.Builder()
-            .addDocumentType(DocumentType.entries)
-            .build()
-
-
+        binding.etEmail.doAfterTextChanged {
+            email = it.toString()
+        }
 
         binding.btnUploadDoc.setOnClickListener {
-            if (!isValidField()) return@setOnClickListener
-            val secretKey = binding.etSecretKey.text.toString().trim()
-            val email = binding.etEmail.text.toString().trim()
-
-            val bConfig = IDVerifiedConfig.Builder(
-                licenseKey = secretKey,
-                email = email
-            ).setDocumentFlowConfig(documentFlowConfig)
-                .setCaptureConfig(captureConfig)
-
-            IDVerifiedActivity.start(this, config = bConfig.build())
+            startVerificationFlow { config ->
+                IDVerifiedActivity.start(this, config = config)
+            }
         }
 
         binding.btnFaceVerification.setOnClickListener {
-            if (!isValidField()) return@setOnClickListener
-            val secretKey = binding.etSecretKey.text.toString().trim()
-            val email = binding.etEmail.text.toString().trim()
-            val bConfig = IDVerifiedConfig.Builder(
+            startVerificationFlow { config ->
+                SelfieVerifiedActivity.start(this, config = config)
+            }
+        }
+    }
+
+    private fun startVerificationFlow(startActivity: (config: IDVerifiedConfig) -> Unit) {
+        if (!isValidField()) return
+
+        try {
+
+            val documentFlowConfig = IDVerifiedConfig.DocumentFlowConfig.Builder()
+                .withFront(isManualEnable = true, isCameraEnable = true)
+                .withBack(isManualEnable = true, isCameraEnable = true)
+                .withFace(isManualEnable = true, isCameraEnable = true)
+                .build()
+
+            val captureConfig = IDVerifiedConfig.CaptureConfig.Builder()
+                .addDocumentType(DocumentType.entries)
+                .build()
+
+            val buildConfig = IDVerifiedConfig.Builder(
                 licenseKey = secretKey,
                 email = email
             ).setDocumentFlowConfig(documentFlowConfig)
                 .setCaptureConfig(captureConfig)
+                .build()
 
-            SelfieVerifiedActivity.start(this, config = bConfig.build())
+            startActivity(buildConfig)
+        } catch (e: Exception) {
+            Toast.makeText(this, e.message, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -120,11 +138,11 @@ class MainActivity : AppCompatActivity(), IDVerifiedListener {
         IDVerifiedCallback.unregisterListener()
     }
 
-    fun isValidField(): Boolean {
-        val secretKey = binding.etSecretKey.text.toString().trim()
-        val email = binding.etEmail.text.toString().trim()
-        Log.d("MainActivity", "secretKey: $secretKey, email: $email")
-        val isValid = email.isNotEmpty() && secretKey.isNotEmpty()
+    private fun isValidField(): Boolean {
+        val currentSecretKey = binding.etSecretKey.text.toString().trim()
+        val currentEmail = binding.etEmail.text.toString().trim()
+        Log.d("MainActivity", "secretKey: $currentSecretKey, email: $currentEmail")
+        val isValid = currentEmail.isNotEmpty() && currentSecretKey.isNotEmpty()
         if (!isValid) Toast.makeText(this, "Both fields are required", Toast.LENGTH_SHORT).show()
         return isValid
     }
